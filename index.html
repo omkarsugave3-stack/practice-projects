@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday! 🎂</title>
+  <!-- Google Fonts & Confetti CDN -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background-color: #d81b3a;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+      color: #fff;
+      transition: background-color 0.8s ease;
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+      max-width: 1000px;
+      padding: 20px;
+      animation: fadeIn 0.6s ease-in-out forwards;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* ================= SCREEN 1: PASSCODE ================= */
+    #screen1 {
+      justify-content: center;
+      align-items: center;
+      gap: 60px;
+      flex-wrap: wrap;
+    }
+
+    .polaroid {
+      background: white;
+      padding: 14px 14px 28px 14px;
+      border-radius: 4px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+      transform: rotate(-4deg);
+      text-align: center;
+      color: #333;
+      position: relative;
+    }
+
+    .polaroid::before {
+      content: '';
+      position: absolute;
+      top: -12px;
+      left: 35%;
+      width: 60px;
+      height: 22px;
+      background: rgba(255, 235, 150, 0.7);
+      transform: rotate(2deg);
+    }
+
+    .polaroid img {
+      width: 200px;
+      height: 220px;
+      object-fit: cover;
+      border-radius: 2px;
+      display: block;
+    }
+
+    .polaroid p {
+      margin-top: 10px;
+      font-family: 'Caveat', cursive;
+      font-size: 1.4rem;
+    }
+
+    .keypad-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .keypad-container h2 {
+      font-size: 0.85rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      opacity: 0.9;
+    }
+
+    .dots {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 25px;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.7);
+      transition: background-color 0.2s;
+    }
+
+    .dot.filled {
+      background: #fff;
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .key-btn {
+      width: 65px;
+      height: 65px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(5px);
+      color: white;
+      font-size: 1.4rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: 0.2s ease;
+    }
+
+    .key-btn:active {
+      background: rgba(255, 255, 255, 0.4);
+      transform: scale(0.92);
+    }
+
+    .hint {
+      margin-top: 16px;
+      font-size: 0.75rem;
+      opacity: 0.7;
+    }
+
+    /* ================= SCREEN 2: LETTER ================= */
+    #screen2 {
+      flex-direction: column;
+      align-items: center;
+      gap: 25px;
+    }
+
+    .letter-container {
+      display: flex;
+      gap: 30px;
+      background: rgba(0, 0, 0, 0.1);
+      padding: 20px;
+      border-radius: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .letter-paper {
+      background: #fffdf7;
+      color: #2b2b2b;
+      padding: 30px;
+      border-radius: 6px;
+      width: 320px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+
+    .letter-paper h2 {
+      font-family: 'Caveat', cursive;
+      font-size: 2.2rem;
+      color: #d81b3a;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .letter-paper p {
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: #444;
+      margin-bottom: 15px;
+    }
+
+    .photo-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .photo-stack img {
+      width: 170px;
+      height: 110px;
+      object-fit: cover;
+      border: 4px solid white;
+      border-radius: 4px;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.25);
+      transition: transform 0.2s;
+    }
+
+    .photo-stack img:hover {
+      transform: scale(1.05);
+    }
+
+    .primary-btn {
+      background: #fff;
+      color: #d81b3a;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 30px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 1rem;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+      transition: 0.2s ease;
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+    }
+
+    /* ================= SCREEN 3: CAKE ================= */
+    body.dark-theme {
+      background-color: #252338;
+    }
+
+    #screen3 {
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .cake-container {
+      position: relative;
+      margin: 40px 0;
+      cursor: pointer;
+    }
+
+    .cake {
+      width: 220px;
+      height: 100px;
+      background: #f7e1d7;
+      border-radius: 12px 12px 20px 20px;
+      position: relative;
+      box-shadow: 0 10px 0 #eed0c3;
+    }
+
+    .cake-top {
+      position: absolute;
+      top: 0;
+      width: 100%;
+      height: 35px;
+      background: #fff;
+      border-radius: 12px 12px 50% 50%;
+    }
+
+    .candles {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      position: absolute;
+      top: -35px;
+      left: 0;
+      right: 0;
+    }
+
+    .candle {
+      width: 10px;
+      height: 40px;
+      background: repeating-linear-gradient(45deg, #ff8da1, #ff8da1 5px, #fff 5px, #fff 10px);
+      border-radius: 4px;
+      position: relative;
+    }
+
+    .flame {
+      width: 14px;
+      height: 20px;
+      background: #ffb703;
+      border-radius: 50% 50% 20% 20%;
+      position: absolute;
+      top: -20px;
+      left: -2px;
+      box-shadow: 0 0 15px #fb8500, 0 0 30px #fb8500;
+      animation: flicker 0.6s infinite alternate;
+    }
+
+    .flame.off {
+      display: none;
+    }
+
+    @keyframes flicker {
+      0% { transform: scale(1); opacity: 0.9; }
+      100% { transform: scale(1.15) rotate(2deg); opacity: 1; }
+    }
+
+    /* ================= SCREEN 4: CELEBRATION ================= */
+    #screen4 {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .bday-text {
+      font-family: 'Caveat', cursive;
+      font-size: 4rem;
+      text-shadow: 0 4px 15px rgba(0,0,0,0.3);
+      margin-bottom: 8px;
+    }
+
+    .sub-msg {
+      font-size: 1.1rem;
+      opacity: 0.9;
+      margin-bottom: 30px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SCREEN 1: PASSCODE -->
+  <div class="screen active" id="screen1">
+    <div class="polaroid">
+      <img src="myphoto.2.jpeg" alt="Special Memory" />
+      <p>Happy Birthday! 🎂</p>
+    </div>
+
+    <div class="keypad-container">
+      <h2>Enter Passcode</h2>
+      <div class="dots">
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+
+      <div class="keypad">
+        <button class="key-btn" onclick="pressKey('1')">1</button>
+        <button class="key-btn" onclick="pressKey('2')">2</button>
+        <button class="key-btn" onclick="pressKey('3')">3</button>
+        <button class="key-btn" onclick="pressKey('4')">4</button>
+        <button class="key-btn" onclick="pressKey('5')">5</button>
+        <button class="key-btn" onclick="pressKey('6')">6</button>
+        <button class="key-btn" onclick="pressKey('7')">7</button>
+        <button class="key-btn" onclick="pressKey('8')">8</button>
+        <button class="key-btn" onclick="pressKey('9')">9</button>
+        <div></div>
+        <button class="key-btn" onclick="pressKey('0')">0</button>
+        <button class="key-btn" onclick="deleteKey()">⌫</button>
+      </div>
+      <p class="hint">hint: passcode is <b>1204</b></p>
+    </div>
+  </div>
+
+  <!-- SCREEN 2: LETTER & MEMORIES -->
+  <div class="screen" id="screen2">
+    <div class="letter-container">
+      <div class="letter-paper">
+        <h2>Happy Birthday!</h2>
+        <p>“A wish for you on your birthday🍰🍫, whatever you ask may you receive, whatever you seek may you find, whatever you wish may it be fulfilled on your birthday🎂 and always. Happy birthday🥂🥳!”.</p>
+        <p>Thank you for always being there and making every single moment brighter. You truly deserve the best today and always! ❤️</p>
+      </div>
+
+      <div class="photo-stack">
+        <img src="myphoto.1.jpeg" alt="Memory 1" />
+        <img src="myphoto.3.jpeg" alt="Memory 2" />
+        <img src="myphoto.4.jpeg" alt="Memory 3" />
+      </div>
+    </div>
+    <button class="primary-btn" onclick="nextScreen(3)">Make a wish 🎂</button>
+  </div>
+
+  <!-- SCREEN 3: CAKE & WISH -->
+  <div class="screen" id="screen3">
+    <h1 style="font-family: 'Caveat', cursive; font-size: 2.8rem;">Make a wish...</h1>
+    <p style="opacity: 0.8; font-size: 0.9rem; margin-top: 5px;">Tap the candles to blow them out 💨</p>
+
+    <div class="cake-container" onclick="blowCandles()">
+      <div class="candles">
+        <div class="candle"><div class="flame"></div></div>
+        <div class="candle"><div class="flame"></div></div>
+        <div class="candle"><div class="flame"></div></div>
+      </div>
+      <div class="cake">
+        <div class="cake-top"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 4: CELEBRATION -->
+  <div class="screen" id="screen4">
+    <h1 class="bday-text">Happy Birthday to You! 🎉</h1>
+    <p class="sub-msg">Your wish is on its way ✨</p>
+    <button class="primary-btn" onclick="location.reload()">Watch Again 🔄</button>
+  </div>
+
+  <script>
+    const CORRECT_PIN = "1204";
+    let enteredPin = "";
+
+    function updateDots() {
+      const dots = document.querySelectorAll(".dot");
+      dots.forEach((dot, index) => {
+        if (index < enteredPin.length) {
+          dot.classList.add("filled");
+        } else {
+          dot.classList.remove("filled");
+        }
+      });
+    }
+
+    function pressKey(num) {
+      if (enteredPin.length < 4) {
+        enteredPin += num;
+        updateDots();
+        if (enteredPin.length === 4) {
+          setTimeout(checkPasscode, 200);
+        }
+      }
+    }
+
+    function deleteKey() {
+      enteredPin = enteredPin.slice(0, -1);
+      updateDots();
+    }
+
+    function checkPasscode() {
+      if (enteredPin === CORRECT_PIN) {
+        nextScreen(2);
+      } else {
+        alert("Incorrect Pin! Hint: 1204");
+        enteredPin = "";
+        updateDots();
+      }
+    }
+
+    function nextScreen(screenNumber) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      const target = document.getElementById("screen" + screenNumber);
+      if (target) target.classList.add("active");
+
+      if (screenNumber === 3) {
+        document.body.classList.add("dark-theme");
+      } else {
+        document.body.classList.remove("dark-theme");
+      }
+
+      if (screenNumber === 4) {
+        triggerConfetti();
+      }
+    }
+
+    function blowCandles() {
+      const flames = document.querySelectorAll(".flame");
+      flames.forEach(f => f.classList.add("off"));
+      
+      setTimeout(() => {
+        nextScreen(4);
+      }, 700);
+    }
+
+    function triggerConfetti() {
+      const end = Date.now() + 3000;
+      const colors = ['#ffffff', '#ffd166', '#ef476f', '#06d6a0', '#118ab2'];
+
+      (function frame() {
+        confetti({
+          particleCount: 5,
+          angle: 60,
+          spread: 55,
+          origin: { x: 0 },
+          colors: colors
+        });
+        confetti({
+          particleCount: 5,
+          angle: 120,
+          spread: 55,
+          origin: { x: 1 },
+          colors: colors
+        });
+
+        if (Date.now() < end) {
+          requestAnimationFrame(frame);
+        }
+      }());
+    }
+  </script>
+</body>
+</html>
